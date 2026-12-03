@@ -33,15 +33,15 @@
     "apply_url": "https://www.education.gov.za/Programmes/FunzaLushaka.aspx"
   },
   {
-    "name": "SARB External Bursary Programme",
+    "name": "SARB External Bursary Scheme (first-year undergraduates)",
     "provider": "South African Reserve Bank (SARB)",
-    "description": "Undergraduate funding for first-year students from disadvantaged backgrounds who want to become economists.",
-    "fields_of_study": "Economics",
-    "min_average": 0,
+    "description": "For prospective first-year undergraduates from disadvantaged backgrounds, in fields relevant to the Reserve Bank's work. Needs provisional university acceptance, a 70% average in the June matric exams, age under 30, and financial need.",
+    "fields_of_study": "Economics,Finance,Accounting,Actuarial Science",
+    "min_average": 70,
     "provinces": "All",
     "requires_financial_need": true,
     "deadline": "2026-09-30",
-    "apply_url": "REPLACE: find the official SARB bursary page"
+    "apply_url": "https://www.resbank.co.za/content/dam/sarb/publications/bursary/2026/external-bursary-2027.pdf"
   },
   {
     "name": "NSFAS",
