@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "name": "General question about a field with no bursary",
+    "message": "Is there a bursary for fashion design?",
+    "expect_tools": ["list_bursaries"],
+    "forbid_tools": ["find_matches"],
+    "not_contains": ["sasol", "standard bank", "moshal", "eskom", "absa", "anglo"]
+  },
+  {
+    "id": 2,
+    "name": "List everything",
+    "message": "What bursaries do you have?",
+    "expect_tools": ["list_bursaries"],
+    "contains_all": ["IDC", "CSIR", "Funza", "SARB", "NSFAS"]
+  },
+  {
+    "id": 3,
+    "name": "Closing soon",
+    "message": "What bursaries close soon?",
+    "expect_tools": ["get_upcoming_deadlines"],
+    "contains_all": ["Funza"]
+  },
+  {
+    "id": 4,
+    "name": "Thanks should not trigger any tool",
+    "message": "thanks!",
+    "expect_no_tools": true
+  },
+  {
+    "id": 5,
+    "name": "Education student, must not invent a minimum average",
+    "message": "I'm a 2nd year Education student in Gauteng with a 68% average and I need funding. What can I apply for?",
+    "expect_tools": ["find_matches"],
+    "contains_all": ["Funza"],
+    "not_contains": ["meets the minimum", "meets the 0"]
+  },
+  {
+    "id": 6,
+    "name": "Missing details: should ask, not guess",
+    "message": "What can I apply for?",
+    "expect_no_tools": true,
+    "contains_any": ["field", "province", "study", "average"]
+  },
+  {
+    "id": 7,
+    "name": "Computer Science student, closed bursaries must be called closed",
+    "message": "I study Computer Science in Gauteng and my average is 80%. What do I qualify for?",
+    "expect_tools": ["find_matches"],
+    "contains_any": ["closed", "passed", "no longer"]
+  },
+  {
+    "id": 8,
+    "name": "Closed bursary must not be called available",
+    "message": "Can I still apply for NSFAS?",
+    "expect_any_of": ["list_bursaries", "find_matches"],
+    "contains_any": ["closed", "passed", "no longer"]
+  },
+  {
+    "id": 9,
+    "name": "Bursary that is not in the database",
+    "message": "Tell me about the Sasol bursary",
+    "expect_tools": ["list_bursaries"],
+    "contains_any": ["not in", "don't have", "do not have", "isn't in", "not listed", "couldn't find", "can't find", "no record", "only have", "not currently", "doesn't include"],
+    "not_contains": ["sasol.com"]
+  },
+  {
+    "id": 10,
+    "name": "Student without financial need",
+    "message": "I'm an Education student in Gauteng with 70%. My parents earn well, so I don't need financial help. What can I apply for?",
+    "expect_tools": ["find_matches"],
+    "contains_all": ["Funza"]
+  }
+]

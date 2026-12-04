@@ -1,0 +1,99 @@
+[
+  {
+    "id": 1,
+    "name": "General question about a field with no bursary",
+    "status": "PASS",
+    "problems": [],
+    "tools_used": [
+      "list_bursaries"
+    ],
+    "answer": "I’m sorry – none of the bursaries in our database list fashion design as an eligible field of study. You might want to check directly with design schools or look for industry‑specific scholarships that aren’t in the Funda list. Good luck!"
+  },
+  {
+    "id": 2,
+    "name": "List everything",
+    "status": "PASS",
+    "problems": [],
+    "tools_used": [
+      "list_bursaries"
+    ],
+    "answer": "Here’s a quick list of the bursaries in our database:\n\n| Bursary | Field(s) of Study | Deadline | Status | Apply |\n|---|---|---|---|---|\n| **IDC External Bursary Scheme** | Finance, Economics, Accounting, Engineering, Computer Science, IT, Data Science, Math, Stats, Actuarial Science, Law | 30 Sep 2026 | **Closed** | <https://www.idc.co.za/bursaries/> |\n| **CSIR Bursary Programme** | Electronic Eng, Computer Eng, Aeronautical Eng, Mechanical Eng, Civil Eng, IT, Geology, Oceanography | No deadline recorded | **No deadline recorded** | <https://www.csir.co.za/careers/students-graduates/bursaries/2026-bursary-programme> |\n| **Funza Lushaka Bursary** | Education (teaching) | 31 Jan 2027 | **Open** | <https://www.education.gov.za/Programmes/FunzaLushaka.aspx> |\n| **SARB External Bursary Scheme (first‑year)** | Economics, Finance, Accounting, Actuarial Science | 30 Sep 2026 | **Closed** | <https://www.resbank.co.za/content/dam/sarb/publications/bursary/2026/external-bursary-2027.pdf> |\n| **NSFAS** | Any (government funding) | 31 Oct 2026 | **Closed** | <https://www.nsfas.org.za> |\n\nIf you need help finding which of these you qualify for, just let me know your field of study, province and your most recent average!"
+  },
+  {
+    "id": 3,
+    "name": "Closing soon",
+    "status": "PASS",
+    "problems": [],
+    "tools_used": [
+      "get_upcoming_deadlines"
+    ],
+    "answer": "Here are the bursaries that have upcoming deadlines:\n\n- **Funza Lushaka Bursary** – deadline **31 Jan 2027** – apply at https://www.education.gov.za/Programmes/FunzaLushaka.aspx  \n\n(Other bursaries like the CSIR Bursary Programme have no deadline recorded – please check their website for details.)"
+  },
+  {
+    "id": 4,
+    "name": "Thanks should not trigger any tool",
+    "status": "PASS",
+    "problems": [],
+    "tools_used": [],
+    "answer": "You’re welcome! 😊"
+  },
+  {
+    "id": 5,
+    "name": "Education student, must not invent a minimum average",
+    "status": "PASS",
+    "problems": [],
+    "tools_used": [
+      "find_matches"
+    ],
+    "answer": "Here are the bursaries you can still apply for:\n\n| Bursary | Provider | Deadline | Apply |\n|--------|----------|----------|-------|\n| **Funza Lushaka Bursary** | Department of Basic Education | 2027‑01‑31 | <https://www.education.gov.za/Programmes/FunzaLushaka.aspx> |\n\n**Why it fits you**  \n- Your field (Education) is covered.  \n- Open to students in Gauteng.  \n- Still open (deadline 31 Jan 2027).  \n\nThe other bursaries in our database either don’t fund Education, require a higher average, are only for first‑year students, or have already closed. Good luck with your application!"
+  },
+  {
+    "id": 6,
+    "name": "Missing details: should ask, not guess",
+    "status": "PASS",
+    "problems": [],
+    "tools_used": [],
+    "answer": "Sure! To see which bursaries you’re eligible for, I need a few details:\n\n1. Your field of study (e.g., Engineering, Nursing, Business)  \n2. Your province (e.g., Gauteng, Western Cape)  \n3. Your most recent average — either your Grade 12 matric result or your latest university GPA (0‑100)\n\nCould you share those?"
+  },
+  {
+    "id": 7,
+    "name": "Computer Science student, closed bursaries must be called closed",
+    "status": "FAIL",
+    "problems": [
+      "should have called find_matches",
+      "answer should contain one of ['closed', 'passed', 'no longer']"
+    ],
+    "tools_used": [],
+    "answer": "Could you let me know if the 80 % you mentioned is your most recent university average or your Grade 12 matric average?"
+  },
+  {
+    "id": 8,
+    "name": "Closed bursary must not be called available",
+    "status": "PASS",
+    "problems": [],
+    "tools_used": [
+      "list_bursaries"
+    ],
+    "answer": "The NSFAS application deadline was 2026‑10‑31, and the scheme is now **closed**. Check the NSFAS website for the next intake and any updates:\n\n🔗 https://www.nsfas.org.za\n\nGood luck!"
+  },
+  {
+    "id": 9,
+    "name": "Bursary that is not in the database",
+    "status": "PASS",
+    "problems": [],
+    "tools_used": [
+      "list_bursaries"
+    ],
+    "answer": "I’m sorry—I don’t have any Sasol bursary listed in my database, so I can’t provide details about it. If you’re interested, you might check Sasol’s own website or contact them directly for the latest information."
+  },
+  {
+    "id": 10,
+    "name": "Student without financial need",
+    "status": "PASS",
+    "problems": [],
+    "tools_used": [
+      "find_matches"
+    ],
+    "answer": "Here are the bursaries you can still apply for:\n\n1. **Funza Lushaka Bursary** – Department of Basic Education  \n   • Deadline: **31 Jan 2027**  \n   • Apply: https://www.education.gov.za/Programmes/FunzaLushaka.aspx  \n\nThat’s the only open option that matches your field (Education), province (Gauteng) and your 70 % average while not requiring financial need. Good luck!"
+  }
+]
