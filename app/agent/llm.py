@@ -4,7 +4,8 @@ from typing import Optional
 from dotenv import load_dotenv
 from openai import OpenAI
 
-load_dotenv()
+# override=True makes the .env file win over any old value stuck in the terminal
+load_dotenv(override=True)
 
 
 def get_client() -> OpenAI:
@@ -12,11 +13,11 @@ def get_client() -> OpenAI:
     api_key = os.getenv("LLM_API_KEY")
     if not api_key:
         raise RuntimeError("LLM_API_KEY is missing. Add it to your .env file.")
-    return OpenAI(api_key=api_key, base_url=os.getenv("LLM_BASE_URL"), max_retries=4)
+    return OpenAI(api_key=api_key.strip(), base_url=os.getenv("LLM_BASE_URL"), max_retries=4)
 
 
 def get_model() -> str:
-    return os.getenv("LLM_MODEL", "llama-3.3-70b-versatile")
+    return os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
 
 
 def get_reasoning_effort() -> Optional[str]:
