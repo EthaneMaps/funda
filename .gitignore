@@ -181,3 +181,4 @@ cython_debug/
 .cursorindexingignore
 funda.db
 *.db
+.env
