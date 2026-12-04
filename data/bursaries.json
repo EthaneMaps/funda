@@ -39,6 +39,7 @@
     "fields_of_study": "Economics,Finance,Accounting,Actuarial Science",
     "min_average": 70,
     "provinces": "All",
+    "eligible_years": "1",
     "requires_financial_need": true,
     "deadline": "2026-09-30",
     "apply_url": "https://www.resbank.co.za/content/dam/sarb/publications/bursary/2026/external-bursary-2027.pdf"

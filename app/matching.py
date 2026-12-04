@@ -71,11 +71,22 @@ def check_bursary(student: StudentInput, bursary: Bursary, today: Optional[date]
     else:
         bad.append(f"Not open to students in {student.province}")
 
-    # 4. Financial need
+    # 4. Year of study
+    years_text = bursary.eligible_years.strip().lower()
+    if years_text != "all":
+        allowed = [int(y) for y in years_text.split(",") if y.strip().isdigit()]
+        if allowed:
+            if student.year_of_study in allowed:
+                good.append("Open to your year of study")
+            else:
+                years = ", ".join(str(y) for y in allowed)
+                bad.append(f"Only open to year {years} students (you are in year {student.year_of_study})")
+
+    # 5. Financial need
     if bursary.requires_financial_need and not student.financial_need:
         bad.append("This bursary is for students with financial need")
 
-    # 5. Deadline
+    # 6. Deadline
     if bursary.deadline is None:
         warn.append("No deadline recorded, check the website")
     elif bursary.deadline < today:
