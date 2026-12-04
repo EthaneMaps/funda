@@ -1,10 +1,10 @@
 import json
-from datetime import date, timedelta
+from datetime import date
 from typing import Optional
 
 from sqlmodel import Session, select
 
-from app.matching import StudentInput, match_student
+from app.matching import StudentInput, deadline_status, match_student
 from app.models import Bursary
 
 TOOL_SCHEMAS = [
@@ -12,7 +12,10 @@ TOOL_SCHEMAS = [
         "type": "function",
         "function": {
             "name": "list_bursaries",
-            "description": "List every bursary in the Funda database with its fields, requirements, deadline and link.",
+            "description": (
+                "List every bursary in the Funda database with its fields, requirements, "
+                "link, and a status (open, closed, or no_deadline_recorded)."
+            ),
             "parameters": {"type": "object", "properties": {}},
         },
     },
@@ -28,13 +31,13 @@ TOOL_SCHEMAS = [
                 "type": "object",
                 "properties": {
                     "field_of_study": {"type": "string", "description": "e.g. Computer Science, Education"},
-                    "matric_average": {"type": "number", "description": "Grade 12 final average, 0-100"},
-                    "latest_average": {"type": "number", "description": "Most recent university average, 0-100. Leave out if none."},
                     "province": {"type": "string", "description": "e.g. Gauteng"},
+                    "matric_average": {"type": "number", "description": "Grade 12 final average, 0-100. Optional if latest_average is given."},
+                    "latest_average": {"type": "number", "description": "Most recent university average, 0-100. Leave out if they haven't started university."},
                     "financial_need": {"type": "boolean", "description": "True if the student needs financial support"},
                     "year_of_study": {"type": "integer", "description": "1 for first year, 2 for second year, etc."},
                 },
-                "required": ["field_of_study", "matric_average", "province"],
+                "required": ["field_of_study", "province"],
             },
         },
     },
@@ -42,7 +45,7 @@ TOOL_SCHEMAS = [
         "type": "function",
         "function": {
             "name": "get_upcoming_deadlines",
-            "description": "List bursaries whose deadline has not passed yet, soonest first.",
+            "description": "List bursaries that are still open, soonest deadline first.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -55,15 +58,20 @@ TOOL_SCHEMAS = [
 
 
 def list_bursaries(session: Session):
-    rows = session.exec(select(Bursary)).all()
-    return [b.model_dump(mode="json") for b in rows]
+    today = date.today()
+    items = []
+    for b in session.exec(select(Bursary)).all():
+        item = b.model_dump(mode="json")
+        item.update(deadline_status(b.deadline, today))
+        items.append(item)
+    return items
 
 
 def find_matches(
     session: Session,
     field_of_study: str,
-    matric_average: float,
     province: str,
+    matric_average: Optional[float] = None,
     latest_average: Optional[float] = None,
     financial_need: bool = True,
     year_of_study: int = 1,
@@ -80,17 +88,24 @@ def find_matches(
     return [r.model_dump(mode="json") for r in match_student(student, bursaries)]
 
 
-def get_upcoming_deadlines(session: Session, within_days: int = 365):
+def get_upcoming_deadlines(session: Session, within_days: Optional[int] = 365):
+    within_days = within_days or 365
     today = date.today()
-    cutoff = today + timedelta(days=within_days)
     rows = session.exec(select(Bursary)).all()
-    open_ones = [b for b in rows if b.deadline and today <= b.deadline <= cutoff]
-    open_ones.sort(key=lambda b: b.deadline)
-    no_deadline = [b.name for b in rows if b.deadline is None]
+
+    upcoming = []
+    for b in rows:
+        info = deadline_status(b.deadline, today)
+        if info["status"] == "open" and info["days_left"] <= within_days:
+            item = b.model_dump(mode="json")
+            item.update(info)
+            upcoming.append(item)
+    upcoming.sort(key=lambda item: item["days_left"])
+
     return {
         "today": today.isoformat(),
-        "upcoming": [b.model_dump(mode="json") for b in open_ones],
-        "no_deadline_recorded": no_deadline,
+        "upcoming": upcoming,
+        "no_deadline_recorded": [b.name for b in rows if b.deadline is None],
     }
 
 

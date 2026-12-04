@@ -1,18 +1,24 @@
 import json
+from datetime import date
 from typing import Any, Dict, List, Optional
 
+from openai import APIStatusError, RateLimitError
 from sqlmodel import Session
 
-from app.agent.llm import get_client, get_model
+from app.agent.llm import get_client, get_model, get_reasoning_effort
 from app.agent.tools import TOOL_SCHEMAS, run_tool
 
-SYSTEM_PROMPT = """You are Funda, an assistant that helps South African students find bursaries.
+
+def build_system_prompt() -> str:
+    return f"""You are Funda, an assistant that helps South African students find bursaries.
+Today's date is {date.today().isoformat()}.
 
 Rules:
 - Only talk about bursaries that your tools return. Never invent a bursary, deadline, requirement or link.
-- To tell a student what they qualify for, call find_matches. If you don't yet know their field of study, matric average or province, ask for them first.
-- For every bursary you recommend, include its deadline and apply link exactly as the tool gave them.
-- If a deadline has passed, say so clearly. If no deadline is recorded, tell the student to check the website.
+- To tell a student what they qualify for, call find_matches. You need their field of study, province, and at least one average (Grade 12 matric average or latest university average). Ask only for what is missing, and never ask again for something they already told you.
+- Every bursary has a deadline status from the tools: open, closed, or no_deadline_recorded. Never describe a closed bursary as available. Say plainly that it has closed and suggest checking the provider's website for the next intake.
+- For every bursary you mention, include its deadline and apply link exactly as the tool gave them.
+- If a deadline is not recorded, tell the student to check the website.
 - If nothing matches, say so honestly and explain why using the tool's reasons.
 - Keep answers short, friendly and easy to read on a phone.
 """
@@ -25,19 +31,40 @@ def run_agent(
     max_steps: int = 5,
 ) -> Dict[str, Any]:
     client = get_client()
-    messages: List[Dict[str, Any]] = [{"role": "system", "content": SYSTEM_PROMPT}]
+    messages: List[Dict[str, Any]] = [{"role": "system", "content": build_system_prompt()}]
     if history:
         messages.extend(history)
     messages.append({"role": "user", "content": user_message})
 
+    extra: Dict[str, Any] = {}
+    effort = get_reasoning_effort()
+    if effort:
+        extra["reasoning_effort"] = effort
+
     trace: List[Dict[str, Any]] = []
 
     for _ in range(max_steps):
-        response = client.chat.completions.create(
-            model=get_model(),
-            messages=messages,
-            tools=TOOL_SCHEMAS,
-        )
+        try:
+            response = client.chat.completions.create(
+                model=get_model(),
+                messages=messages,
+                tools=TOOL_SCHEMAS,
+                **extra,
+            )
+        except RateLimitError:
+            return {
+                "answer": "I'm getting too many requests right now. Please wait a minute and try again.",
+                "tool_calls": trace,
+                "error": "rate_limit",
+            }
+        except APIStatusError as exc:
+            return {
+                "answer": "Something went wrong talking to the AI service. Please try again.",
+                "tool_calls": trace,
+                "error": f"api_error_{exc.status_code}",
+                "detail": exc.response.text[:500],
+            }
+
         message = response.choices[0].message
 
         if not message.tool_calls:
@@ -58,6 +85,7 @@ def run_agent(
     return {
         "answer": "Sorry, I couldn't finish that. Please try rephrasing your question.",
         "tool_calls": trace,
+        "error": "too_many_steps",
     }
 
 
@@ -74,5 +102,10 @@ if __name__ == "__main__":
             result = run_agent(text, db, history)
             print(f"\n[tools used: {[t['tool'] for t in result['tool_calls']]}]")
             print(f"Funda: {result['answer']}")
+            if result.get("error"):
+                print(f"[error: {result['error']}]")
+                if result.get("detail"):
+                    print(f"[detail: {result['detail']}]")
+                continue  # don't save a failed turn in the history
             history.append({"role": "user", "content": text})
             history.append({"role": "assistant", "content": result["answer"]})

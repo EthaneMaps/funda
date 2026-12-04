@@ -1,4 +1,5 @@
 import os
+from typing import Optional
 
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -11,11 +12,16 @@ def get_client() -> OpenAI:
     api_key = os.getenv("LLM_API_KEY")
     if not api_key:
         raise RuntimeError("LLM_API_KEY is missing. Add it to your .env file.")
-    return OpenAI(api_key=api_key, base_url=os.getenv("LLM_BASE_URL"))
+    return OpenAI(api_key=api_key, base_url=os.getenv("LLM_BASE_URL"), max_retries=4)
 
 
 def get_model() -> str:
     return os.getenv("LLM_MODEL", "llama-3.3-70b-versatile")
+
+
+def get_reasoning_effort() -> Optional[str]:
+    """Optional. Lower values use less of the free allowance. Leave unset if the provider doesn't support it."""
+    return os.getenv("LLM_REASONING_EFFORT") or None
 
 
 def ask(prompt: str, system: str = "You are a helpful assistant.") -> str:

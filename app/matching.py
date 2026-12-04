@@ -10,7 +10,7 @@ class StudentInput(SQLModel):
     """What we need to know about a student to find matches."""
     field_of_study: str
     year_of_study: int = 1
-    matric_average: float
+    matric_average: Optional[float] = None
     latest_average: Optional[float] = None
     province: str
     financial_need: bool = True
@@ -27,6 +27,17 @@ class MatchResult(SQLModel):
     reasons_for: List[str] = []
     reasons_against: List[str] = []
     warnings: List[str] = []
+
+
+def deadline_status(deadline: Optional[date], today: Optional[date] = None) -> dict:
+    """Work out in code (not in the AI) whether a deadline is still open."""
+    today = today or date.today()
+    if deadline is None:
+        return {"status": "no_deadline_recorded", "days_left": None}
+    days = (deadline - today).days
+    if days < 0:
+        return {"status": "closed", "days_left": None}
+    return {"status": "open", "days_left": days}
 
 
 def check_bursary(student: StudentInput, bursary: Bursary, today: Optional[date] = None) -> MatchResult:
@@ -46,7 +57,9 @@ def check_bursary(student: StudentInput, bursary: Bursary, today: Optional[date]
     # 2. Marks (use the most recent varsity average if they have one)
     mark = student.latest_average if student.latest_average is not None else student.matric_average
     if bursary.min_average > 0:
-        if mark >= bursary.min_average:
+        if mark is None:
+            warn.append(f"Needs a {bursary.min_average}% average, but no average was given")
+        elif mark >= bursary.min_average:
             good.append(f"Your average ({mark}%) meets the {bursary.min_average}% minimum")
         else:
             bad.append(f"Your average ({mark}%) is below the {bursary.min_average}% minimum")
