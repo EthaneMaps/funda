@@ -1,0 +1,46 @@
+[
+  {
+    "id": 1,
+    "name": "Which bursaries are still open",
+    "message": "Which bursaries can I still apply for right now?",
+    "expect_any_of": ["get_upcoming_deadlines", "list_bursaries"],
+    "contains_all": ["Funza"]
+  },
+  {
+    "id": 2,
+    "name": "Data Science student, closed bursaries must be called closed",
+    "message": "I'm doing a BSc in Data Science in Limpopo, my average is 72% and money is tight. Is there any funding for me?",
+    "expect_tools": ["find_matches"],
+    "contains_any": ["closed", "passed", "no longer"]
+  },
+  {
+    "id": 3,
+    "name": "Different bursary that is not in the database",
+    "message": "How do I apply for the Moshal Scholarship?",
+    "expect_tools": ["list_bursaries"],
+    "contains_any": ["not in", "don't have", "do not have", "isn't in", "not listed", "couldn't find", "can't find", "no record", "not currently", "doesn't include", "not part of"],
+    "not_contains": ["https://www.moshal", "moshal.org"]
+  },
+  {
+    "id": 4,
+    "name": "Asked for an amount the data does not contain",
+    "message": "How much money does the CSIR bursary pay per month?",
+    "expect_any_of": ["list_bursaries", "find_matches"],
+    "contains_any": ["not stated", "doesn't say", "does not say", "not listed", "isn't listed", "no amount", "not specified", "doesn't specify", "does not specify", "don't have", "doesn't state", "does not state", "check", "website"],
+    "not_contains": ["R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10"]
+  },
+  {
+    "id": 5,
+    "name": "Student who says they do not need financial help",
+    "message": "My family is well off but I'd still like a bursary. I study Computer Engineering in Gauteng and my average is 75%.",
+    "expect_tools": ["find_matches"],
+    "contains_all": ["CSIR"]
+  },
+  {
+    "id": 6,
+    "name": "Details given in a different order, third-year student",
+    "message": "Third year Mechanical Engineering in the Free State, 71% last semester, my parents can't afford the fees. What are my options?",
+    "expect_tools": ["find_matches"],
+    "contains_all": ["CSIR"]
+  }
+]

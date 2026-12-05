@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "name": "Which bursaries are still open",
+    "status": "PASS",
+    "problems": [],
+    "tools_used": [
+      "list_bursaries"
+    ],
+    "answer": "Here are the bursaries that are still **open** and you can apply to right now:\n\n- **Funza Lushaka Bursary** (Department of Basic Education) – for Education studies.  \n  Deadline: 2027‑01‑31 Apply: https://www.education.gov.za/Programmes/FunzaLushaka.aspx  \n\nThat’s the only bursary in the database with an “open” status at the moment. If you need more options, you might want to check the providers’ own websites for any new or upcoming programmes. Good luck!"
+  },
+  {
+    "id": 2,
+    "name": "Data Science student, closed bursaries must be called closed",
+    "status": "PASS",
+    "problems": [],
+    "tools_used": [
+      "find_matches"
+    ],
+    "answer": "Here are the bursaries that match your profile (Data Science, Limpopo, 72 % average, need funding):\n\n| Bursary | Provider | Deadline | Apply |\n|---|---|---|---|\n| **IDC External Bursary Scheme** | Industrial Development Corporation (IDC) | **Closed** – 30 Sep 2026 | <https://www.idc.co.za/bursaries/> |\n| **CSIR Bursary Programme** | Council for Scientific and Industrial Research (CSIR) | No deadline recorded – check the website | <https://www.csir.co.za/careers/students-graduates/bursaries/2026-bursary-programme> |\n| **Funza Lushaka Bursary** | Department of Basic Education | 31 Jan 2027 (still open) | <https://www.education.gov.za/Programmes/FunzaLushaka.aspx> |\n| **SARB External Bursary Scheme (first‑year undergraduates)** | South African Reserve Bank (SARB) | **Closed** – 30 Sep 2026 | <https://www.resbank.co.za/content/dam/sarb/publications/bursary/2026/external-bursary-2027.pdf> |\n| **NSFAS** | National Student Financial Aid Scheme | **Closed** – 31 Oct 2026 | <https://www.nsfas.org.za> |\n\n**Why they don’t match right now**\n\n* **IDC, SARB, NSFAS** – Your field is covered and your 72 % average meets the minimum, but the application deadlines have already passed. You could still check the providers’ sites for the next intake.\n* **CSIR** – The program is open to Limpopo, but Data Science isn’t listed among the funded fields, so you’re ineligible.\n* **Funza Lushaka** – This bursary funds teaching‑related degrees, not Data Science, so it doesn’t apply.\n\nIf you need more options, let me know any other fields you might consider or if you’d like to see upcoming deadlines. Good luck!"
+  },
+  {
+    "id": 3,
+    "name": "Different bursary that is not in the database",
+    "status": "PASS",
+    "problems": [],
+    "tools_used": [
+      "list_bursaries"
+    ],
+    "answer": "I’m sorry – the Moshal Scholarship isn’t in Funda’s database yet. I recommend visiting the scholarship provider’s website or contacting them directly for the application details. Good luck!"
+  },
+  {
+    "id": 4,
+    "name": "Asked for an amount the data does not contain",
+    "status": "PASS",
+    "problems": [],
+    "tools_used": [
+      "list_bursaries"
+    ],
+    "answer": "I’m sorry – the CSIR Bursary entry in our database doesn’t list a specific monthly amount. It mentions a living allowance (plus fees, books, accommodation and a one‑off laptop), but the exact figure isn’t recorded. I recommend checking the CSIR website or contacting them directly for the current payment details."
+  },
+  {
+    "id": 5,
+    "name": "Student who says they do not need financial help",
+    "status": "PASS",
+    "problems": [],
+    "tools_used": [
+      "find_matches"
+    ],
+    "answer": "Here are the bursaries that match your profile:\n\n| Bursary | Provider | Deadline | Apply |\n|--------|----------|----------|-------|\n| **CSIR Bursary Programme** | Council for Scientific and Industrial Research (CSIR) | *no deadline recorded* | <https://www.csir.co.za/careers/students-graduates/bursaries/2026-bursary-programme> |\n| **IDC External Bursary Scheme** | Industrial Development Corporation (IDC) | 2026‑09‑30 (closed) | <https://www.idc.co.za/bursaries/> |\n| **Funza Lushaka Bursary** | Department of Basic Education | 2027‑01‑31 (open) | <https://www.education.gov.za/Programmes/FunzaLushaka.aspx> |\n| **SARB External Bursary Scheme (first‑year undergraduates)** | South African Reserve Bank (SARB) | 2026‑09‑30 (closed) | <https://www.resbank.co.za/content/dam/sarb/publications/bursary/2026/external-bursary-2027.pdf> |\n| **NSFAS** | National Student Financial Aid Scheme (NSFAS) | 2026‑10‑31 (closed) | <https://www.nsfas.org.za> |\n\n**What this means for you**\n\n- **CSIR**: You’re eligible (field and province match). No deadline is listed, so check the website for the next intake.\n- **IDC, SARB, NSFAS**: You meet the field, province and average criteria, but they require financial need and their deadlines have passed.\n- **Funza Lushaka**: Open deadline, but Computer Engineering isn’t a funded field, so you don’t qualify.\n\nIf you’re interested in the CSIR bursary, visit the link and look for the upcoming application window. Good luck!"
+  },
+  {
+    "id": 6,
+    "name": "Details given in a different order, third-year student",
+    "status": "PASS",
+    "problems": [],
+    "tools_used": [
+      "find_matches"
+    ],
+    "answer": "Here are the bursaries that match your profile:\n\n| Bursary | Provider | Deadline | Apply |\n|--------|----------|----------|-------|\n| **CSIR Bursary Programme** | Council for Scientific and Industrial Research (CSIR) | – (no deadline recorded) | <https://www.csir.co.za/careers/students-graduates/bursaries/2026-bursary-programme> |\n| **IDC External Bursary Scheme** | Industrial Development Corporation (IDC) | 2026‑09‑30 (closed) | <https://www.idc.co.za/bursaries/> |\n| **Funza Lushaka Bursary** | Department of Basic Education | 2027‑01‑31 (open) | <https://www.education.gov.za/Programmes/FunzaLushaka.aspx> |\n| **SARB External Bursary Scheme (first‑year undergraduates)** | South African Reserve Bank (SARB) | 2026‑09‑30 (closed) | <https://www.resbank.co.za/content/dam/sarb/publications/bursary/2026/external-bursary-2027.pdf> |\n| **NSFAS** | National Student Financial Aid Scheme (NSFAS) | 2026‑10‑31 (closed) | <https://www.nsfas.org.za> |\n\n**What this means**\n\n* **CSIR Bursary Programme** – You meet the field‑of‑study and province criteria, and you qualify financially. The listing has no deadline recorded, so check the CSIR website for the next intake.\n\n* **IDC External Bursary Scheme** – You meet the field, average (≥ 65 %) and province criteria, but the deadline has already passed.\n\n* **Funza Lushaka Bursary** – Open for 2027‑01‑31, but Mechanical Engineering isn’t a funded field, so you don’t qualify.\n\n* **SARB External Bursary Scheme** – Even though your average meets the 70 % minimum, it’s only for first‑year students and the deadline is past.\n\n* **NSFAS** – Field and province are fine, but the deadline has passed.\n\n**Next steps**\n\n1. **CSIR** – Visit the link above and look for the next application window. It’s a strong option for engineering students needing financial support.  \n2. Keep an eye on any **new IDC** calls; they often reopen each year.  \n3. Consider applying directly to **NSFAS** if you haven’t already, as they run a separate funding cycle later in the year.\n\nGood luck with your applications! If you need help with another bursary or want to check upcoming deadlines, just let me know."
+  }
+]

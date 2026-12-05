@@ -1,4 +1,5 @@
 import json
+import sys
 import time
 from pathlib import Path
 from typing import Any, Dict, List
@@ -9,8 +10,16 @@ from app.agent.loop import run_agent
 from app.database import engine
 
 HERE = Path(__file__).resolve().parent
-CASES_FILE = HERE / "agent_cases.json"
-RESULTS_FILE = HERE / "agent_results.json"
+
+# Usage:
+#   python -m eval.run_agent_eval                          (the original 10 cases)
+#   python -m eval.run_agent_eval eval/heldout_cases.json  (any other cases file)
+if len(sys.argv) > 1:
+    CASES_FILE = Path(sys.argv[1])
+    RESULTS_FILE = HERE / (CASES_FILE.stem.replace("cases", "results") + ".json")
+else:
+    CASES_FILE = HERE / "agent_cases.json"
+    RESULTS_FILE = HERE / "agent_results.json"
 
 PAUSE_SECONDS = 4        # gap between cases, to stay under free-tier limits
 RETRY_WAIT_SECONDS = 30  # wait before retrying after a rate limit
@@ -73,6 +82,7 @@ def run_case(case: Dict[str, Any], session: Session) -> Dict[str, Any]:
 def main() -> None:
     cases = json.loads(CASES_FILE.read_text(encoding="utf-8"))
     outcomes: List[Dict[str, Any]] = []
+    print(f"Running {len(cases)} cases from {CASES_FILE.name}\n")
 
     with Session(engine) as session:
         for i, case in enumerate(cases):
