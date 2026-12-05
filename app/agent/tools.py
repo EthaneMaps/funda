@@ -46,13 +46,12 @@ TOOL_SCHEMAS = [
         "type": "function",
         "function": {
             "name": "get_upcoming_deadlines",
-            "description": "List bursaries that are still open, soonest deadline first.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "within_days": {"type": "integer", "description": "Only include deadlines within this many days. Default 365."},
-                },
-            },
+            "description": (
+                "List every bursary that is still open, soonest deadline first, with days_left. "
+                "Also lists bursaries whose status is unknown because no deadline is recorded. "
+                "Takes no arguments."
+            ),
+            "parameters": {"type": "object", "properties": {}},
         },
     },
 ]
@@ -113,24 +112,28 @@ def find_matches(
     }
 
 
-def get_upcoming_deadlines(session: Session, within_days: Optional[int] = 365):
-    within_days = within_days or 365
+def get_upcoming_deadlines(session: Session, **_ignored):
+    """Every open bursary, soonest first. The code decides what is open, not the AI."""
     today = date.today()
     rows = session.exec(select(Bursary)).all()
 
-    upcoming = []
+    open_now = []
     for b in rows:
         info = deadline_status(b.deadline, today)
-        if info["status"] == "open" and info["days_left"] <= within_days:
+        if info["status"] == "open":
             item = b.model_dump(mode="json")
             item.update(info)
-            upcoming.append(item)
-    upcoming.sort(key=lambda item: item["days_left"])
+            open_now.append(item)
+    open_now.sort(key=lambda item: item["days_left"])
 
     return {
         "today": today.isoformat(),
-        "upcoming": upcoming,
-        "no_deadline_recorded": [b.name for b in rows if b.deadline is None],
+        "open_now_soonest_first": open_now,
+        "status_unknown_no_deadline_recorded": [b.name for b in rows if b.deadline is None],
+        "note": (
+            "Bursaries in status_unknown_no_deadline_recorded are NOT confirmed open. "
+            "Tell the student to check the provider's website."
+        ),
     }
 
 
