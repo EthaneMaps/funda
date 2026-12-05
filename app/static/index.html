@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funda: find bursaries you qualify for</title>
+<style>
+  :root {
+    --bg: #fafaf7; --card: #ffffff; --text: #1d1d1b; --muted: #6b6b66;
+    --accent: #0b6e4f; --accent-text: #ffffff; --border: #e2e2dc; --warn: #9a3412;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121413; --card: #1b1e1c; --text: #ecece8; --muted: #9a9a94;
+      --accent: #4cc38a; --accent-text: #0d1f17; --border: #2c302d; --warn: #fb923c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { margin: 8px 0 4px; font-size: 1.8rem; }
+  h2 { font-size: 1.15rem; margin: 0 0 12px; }
+  h3 { font-size: 1rem; margin: 0; }
+  .tagline { color: var(--muted); margin: 0 0 20px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px; margin-bottom: 16px;
+  }
+  label { display: block; font-size: 0.9rem; font-weight: 600; margin: 12px 0 4px; }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%; padding: 10px; font-size: 1rem; font-family: inherit;
+    background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+  }
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-weight: 400; }
+  .check input { width: 20px; height: 20px; }
+  button {
+    margin-top: 16px; padding: 12px 18px; font-size: 1rem; font-weight: 600;
+    background: var(--accent); color: var(--accent-text);
+    border: 0; border-radius: 8px; cursor: pointer;
+  }
+  button:disabled { opacity: 0.5; cursor: wait; }
+  .result { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 10px; }
+  .result.yes { border-left: 5px solid var(--accent); }
+  .result.no { border-left: 5px solid var(--border); }
+  .result p { margin: 4px 0; }
+  .muted { color: var(--muted); font-size: 0.9rem; }
+  .warn { color: var(--warn); font-size: 0.9rem; }
+  .result ul { margin: 6px 0 0; padding-left: 20px; }
+  a { color: var(--accent); }
+  .apply { display: inline-block; margin-top: 8px; font-weight: 600; }
+  #messages { max-height: 380px; overflow-y: auto; margin-bottom: 8px; }
+  .bubble {
+    padding: 10px 12px; border-radius: 12px; margin: 8px 0;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .bubble.user { background: var(--accent); color: var(--accent-text); margin-left: 24px; }
+  .bubble.bot { background: var(--bg); border: 1px solid var(--border); margin-right: 24px; }
+  .disclaimer { font-size: 0.85rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Funda</h1>
+  <p class="tagline">Find South African bursaries you actually qualify for.</p>
+
+  <section class="card">
+    <h2>Quick check</h2>
+    <form id="match-form">
+      <label for="field">What do you study?</label>
+      <input id="field" type="text" list="fields" placeholder="e.g. Computer Science" required>
+      <datalist id="fields">
+        <option value="Computer Science"><option value="Information Technology">
+        <option value="Engineering"><option value="Education"><option value="Economics">
+        <option value="Accounting"><option value="Law"><option value="Data Science">
+        <option value="Nursing"><option value="Fashion Design">
+      </datalist>
+
+      <div class="row">
+        <div>
+          <label for="province">Province</label>
+          <select id="province" required>
+            <option value="">Choose…</option>
+            <option>Eastern Cape</option><option>Free State</option><option>Gauteng</option>
+            <option>KwaZulu-Natal</option><option>Limpopo</option><option>Mpumalanga</option>
+            <option>Northern Cape</option><option>North West</option><option>Western Cape</option>
+          </select>
+        </div>
+        <div>
+          <label for="year">Year of study</label>
+          <select id="year">
+            <option value="1">1st year</option><option value="2">2nd year</option>
+            <option value="3">3rd year</option><option value="4">4th year</option>
+            <option value="5">5th year or more</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="average">Your average (%)</label>
+          <input id="average" type="number" min="0" max="100" step="0.1" required>
+        </div>
+        <div>
+          <label for="kind">This is my</label>
+          <select id="kind">
+            <option value="matric">Grade 12 average</option>
+            <option value="university">University average</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="check"><input id="need" type="checkbox" checked> I need financial support</label>
+      <button id="match-btn" type="submit">Check bursaries</button>
+    </form>
+    <div id="results"></div>
+    <p class="disclaimer">Funda only checks the rules it knows about (field, average, province, year, financial need and deadline). Always read the provider's own requirements before you apply.</p>
+  </section>
+
+  <section class="card">
+    <h2>Ask Funda</h2>
+    <div id="messages">
+      <div class="bubble bot">Hi, I'm Funda. Ask me about bursaries, deadlines, or what you could apply for.</div>
+    </div>
+    <form id="chat-form">
+      <textarea id="chat-input" rows="2" maxlength="500" placeholder="e.g. What bursaries close soon?" required></textarea>
+      <button id="chat-btn" type="submit">Send</button>
+    </form>
+  </section>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  function make(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  // Shows text safely: only **bold**, *italic* and https links are turned into elements.
+  function renderRich(text, container) {
+    const pattern = /(\*\*[^*]+\*\*|\*[^*\n]+\*|https?:\/\/[^\s<>)]+)/g;
+    for (const part of text.split(pattern)) {
+      if (!part) continue;
+      if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+        container.appendChild(make("strong", "", part.slice(2, -2)));
+      } else if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+        container.appendChild(make("em", "", part.slice(1, -1)));
+      } else if (/^https:\/\//.test(part)) {
+        let url = part, tail = "";
+        while (/[.,;:!?]$/.test(url)) { tail = url.slice(-1) + tail; url = url.slice(0, -1); }
+        const link = make("a", "", url);
+        link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer";
+        container.appendChild(link);
+        if (tail) container.appendChild(document.createTextNode(tail));
+      } else {
+        container.appendChild(document.createTextNode(part));
+      }
+    }
+  }
+
+  // ---------- Quick check (no AI) ----------
+  function resultCard(r, qualifies) {
+    const card = make("div", "result " + (qualifies ? "yes" : "no"));
+    card.appendChild(make("h3", "", r.name));
+    card.appendChild(make("p", "muted", r.provider));
+    card.appendChild(make("p", "", r.deadline ? "Deadline: " + r.deadline : "No deadline recorded, check the provider's website."));
+
+    const reasons = qualifies ? r.reasons_for : r.reasons_against;
+    if (reasons.length) {
+      const list = make("ul");
+      reasons.forEach((reason) => list.appendChild(make("li", "", reason)));
+      card.appendChild(list);
+    }
+    if (qualifies) {
+      r.warnings.forEach((w) => card.appendChild(make("p", "warn", w)));
+      if (/^https:\/\//.test(r.apply_url)) {
+        const link = make("a", "apply", "Apply or read the requirements");
+        link.href = r.apply_url; link.target = "_blank"; link.rel = "noopener noreferrer";
+        card.appendChild(link);
+      }
+    }
+    return card;
+  }
+
+  $("match-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = $("match-btn");
+    const out = $("results");
+    button.disabled = true;
+    out.replaceChildren(make("p", "muted", "Checking…"));
+
+    const average = parseFloat($("average").value);
+    const payload = {
+      field_of_study: $("field").value.trim(),
+      province: $("province").value,
+      year_of_study: parseInt($("year").value, 10),
+      financial_need: $("need").checked,
+    };
+    payload[$("kind").value === "university" ? "latest_average" : "matric_average"] = average;
+
+    try {
+      const response = await fetch("/match", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) throw new Error("Server error " + response.status);
+      const results = await response.json();
+      const yes = results.filter((r) => r.eligible);
+      const no = results.filter((r) => !r.eligible);
+
+      const children = [];
+      children.push(make("h2", "", "You qualify for (" + yes.length + ")"));
+      if (!yes.length) children.push(make("p", "muted", "Nothing in Funda's database is open to you right now. Check the providers' websites for their next intake."));
+      yes.forEach((r) => children.push(resultCard(r, true)));
+      if (no.length) {
+        children.push(make("h2", "", "You don't qualify for (" + no.length + ")"));
+        no.forEach((r) => children.push(resultCard(r, false)));
+      }
+      out.replaceChildren(...children);
+    } catch (err) {
+      out.replaceChildren(make("p", "warn", "Something went wrong. Please try again."));
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  // ---------- Chat (uses the AI agent) ----------
+  const history = [];
+
+  function addBubble(role, text) {
+    const bubble = make("div", "bubble " + role);
+    if (role === "bot") renderRich(text, bubble); else bubble.textContent = text;
+    $("messages").appendChild(bubble);
+    $("messages").scrollTop = $("messages").scrollHeight;
+    return bubble;
+  }
+
+  $("chat-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const input = $("chat-input");
+    const button = $("chat-btn");
+    const message = input.value.trim();
+    if (!message) return;
+
+    addBubble("user", message);
+    input.value = "";
+    button.disabled = true;
+    const thinking = addBubble("bot", "Thinking…");
+
+    try {
+      const response = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message, history: history.slice(-10) }),
+      });
+      if (!response.ok) throw new Error("Server error " + response.status);
+      const data = await response.json();
+      thinking.remove();
+      addBubble("bot", data.answer || "Sorry, I had no answer for that.");
+      if (!data.error) {
+        history.push({ role: "user", content: message });
+        history.push({ role: "assistant", content: data.answer });
+      }
+    } catch (err) {
+      thinking.remove();
+      addBubble("bot", "Something went wrong. Please try again in a moment.");
+    } finally {
+      button.disabled = false;
+      input.focus();
+    }
+  });
+</script>
+</body>
+</html>
