@@ -24,8 +24,9 @@ TOOL_SCHEMAS = [
         "function": {
             "name": "find_matches",
             "description": (
-                "Check a student against every bursary and return, for each one, "
-                "whether they are eligible and the reasons. Needs the student's details."
+                "Check a student against every bursary. Returns two lists: "
+                "you_qualify_for (bursaries the student can apply for) and "
+                "you_do_not_qualify_for (with the reasons why not). Needs the student's details."
             ),
             "parameters": {
                 "type": "object",
@@ -84,8 +85,32 @@ def find_matches(
         province=province,
         financial_need=financial_need,
     )
+    today = date.today()
     bursaries = session.exec(select(Bursary)).all()
-    return [r.model_dump(mode="json") for r in match_student(student, bursaries)]
+
+    qualify = []
+    do_not_qualify = []
+    for r in match_student(student, bursaries):
+        info = deadline_status(r.deadline, today)
+        base = {
+            "name": r.name,
+            "provider": r.provider,
+            "apply_url": r.apply_url,
+            "deadline": r.deadline.isoformat() if r.deadline else None,
+            "deadline_status": info["status"],
+            "days_left": info["days_left"],
+        }
+        if r.eligible:
+            qualify.append({**base, "why": r.reasons_for, "warnings": r.warnings})
+        else:
+            do_not_qualify.append({**base, "why_not": r.reasons_against})
+
+    return {
+        "today": today.isoformat(),
+        "year_of_study_used": year_of_study,
+        "you_qualify_for": qualify,
+        "you_do_not_qualify_for": do_not_qualify,
+    }
 
 
 def get_upcoming_deadlines(session: Session, within_days: Optional[int] = 365):
