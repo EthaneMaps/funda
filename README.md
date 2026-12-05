@@ -35,6 +35,10 @@ The AI decides **which tool to call**. The tools do the actual work in ordinary,
 
 ## Evaluation
 
+There are two separate evaluations, because they measure different things.
+
+### 1. Matching engine (plain code, no AI)
+
 `eval/cases.json` holds 22 test students whose correct bursary matches were worked out by hand from each bursary's published rules. `python -m eval.run_eval` scores the matching engine against them.
 
 | Measure | Result |
@@ -42,9 +46,32 @@ The AI decides **which tool to call**. The tools do the actual work in ordinary,
 | Students with every bursary decision correct | 22 / 22 |
 | Individual yes/no decisions correct | 110 / 110 |
 
-One case (#19) was written to expose a known gap: the SARB bursary is for first-year students only, but the database had no way to say so, so a second-year student would have been wrongly matched. Adding an `eligible_years` field to the data model closed the gap, and the case stays in the suite as a regression test. CI fails if accuracy drops below 90%.
+One case (#19) was written to expose a known gap: the SARB bursary is for first-year students only, but the database had no way to say so, so a second-year student would have been wrongly matched. Adding an `eligible_years` field to the data model closed the gap, and the case stays in the suite as a regression test. CI fails if this accuracy drops below 90%.
 
-These numbers measure the **matching engine**. They do not yet measure the AI agent's behaviour (see limitations).
+### 2. The AI agent
+
+`eval/agent_cases.json` holds 10 conversations. Each one checks which tools the agent called and whether its answer contains or avoids certain text. `python -m eval.run_agent_eval` runs them. A language model gives different answers on different runs, so each version was run three times.
+
+| Version | Run 1 | Run 2 | Run 3 |
+|---------|-------|-------|-------|
+| Before prompt fixes | 10/10 | 8/10 | 9/10 |
+| After prompt fixes | 10/10 | 10/10 | 10/10 |
+
+Failures found before the fix:
+
+- Asked whether an average was a matric or a university mark, when the matching code treats both the same way (#7).
+- Asked for year of study before searching, when the bursary did not depend on it (#10).
+- When asked about the Sasol bursary, which is not in the database, wrote an entry for it with a made-up status, which could be mistaken for a real record (#9).
+
+All three were fixed with changes to the agent's instructions.
+
+**Caveats on these numbers:**
+
+- The prompt fixes were written after seeing these exact cases fail, so the "after" scores are optimistic. They show the known failures are gone, not that the agent is reliable on questions it has not seen.
+- Three runs per version is a small sample.
+- The checks are keyword-based. A correct answer worded unexpectedly could fail, and a wrong answer could pass.
+- This evaluation calls the LLM, so it is not part of CI and costs free-tier quota.
+- Some expected answers depend on today's date, because Funza Lushaka closes on 31 January 2027.
 
 ## Run it locally
 
@@ -65,12 +92,13 @@ python -m app.agent.loop          # chat with the agent in the terminal
 uvicorn app.main:app --reload     # run the API, then open http://127.0.0.1:8000/docs
 python -m pytest                  # run the tests
 python -m eval.run_eval           # score the matching engine
+python -m eval.run_agent_eval     # score the AI agent (uses LLM requests)
 ```
 
 ## Known limitations
 
 - **No web interface yet.** The agent runs in the terminal, and the API exposes `/bursaries`, `/match` and `/chat`.
-- **The agent itself has no evaluation yet.** Early manual testing found it asking for personal details before answering a general question, stating a requirement that did not exist in the data, and re-running a tool after "thanks". Prompt changes fixed these, but they are not yet covered by automated tests.
+- **The agent evaluation is small and was tuned against.** See the caveats above. A held-out set of unseen questions is the next step.
 - **Only 5 bursaries.** Adding more is the next data task.
 - **Deadlines go stale.** Bursaries repeat every year, so stored dates need updating each cycle. The app never shows a closed bursary as open, but it cannot know the next intake date.
 - **Some data needs re-checking.** The SARB list of funded fields is an assumption because the official document gives no fixed list. NSFAS details came from a secondary source, and the CSIR page gives no closing date.
@@ -80,8 +108,8 @@ python -m eval.run_eval           # score the matching engine
 
 ## Roadmap
 
+- Held-out evaluation cases for the agent
 - Mobile-friendly web interface
-- Evaluation set for the agent (does it call the right tool, does it avoid inventing bursaries)
 - More bursaries, and a review step for AI-extracted bursary data
 - Email reminders for deadlines, then WhatsApp if the project gets real users
 
