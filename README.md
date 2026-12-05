@@ -31,39 +31,6 @@ The AI decides **which tool to call**. The tools do the actual work in ordinary,
 | Tool | What it does |
 |------|--------------|
 | `list_bursaries` | Returns every bursary with its requirements and open/closed status |
-| `find_matches` | Checks a student against every bursary and returns two lists: bursaries they qualify for, and bursaries they do not (with# Funda
-
-![Tests](https://github.com/EthaneMaps/funda/actions/workflows/ci.yml/badge.svg)
-
-**Live demo: https://funda-se09.onrender.com/**
-
-(The demo runs on a free server that sleeps when nobody is using it, so the first visit can take up to a minute to load.)
-
-An AI agent that helps South African students find bursaries they actually qualify for.
-
-Bursary information is scattered across dozens of websites, deadlines are easy to miss, and every provider has different rules. Funda keeps the bursaries in one database, checks a student's profile against each one, and explains every yes and no in plain language.
-
-## What you can do on the site
-
-- **Quick check:** fill in your field of study, province, year, average and whether you need financial support. You get two lists, bursaries you qualify for and bursaries you do not, with the reasons. This uses no AI, so it is instant and always available.
-- **Ask Funda:** chat with the AI agent, for example "What bursaries close soon?" or "I'm a 2nd year Education student in Gauteng, what can I apply for?".
-
-## How it works
-
-```mermaid
-flowchart LR
-    S[Student question] --> A[Agent loop]
-    A <--> L[LLM]
-    A --> T[Tools]
-    T --> M[Matching engine]
-    T --> D[(Bursary database)]
-```
-
-The AI decides **which tool to call**. The tools do the actual work in ordinary, tested code:
-
-| Tool | What it does |
-|------|--------------|
-| `list_bursaries` | Returns every bursary with its requirements and open/closed status |
 | `find_matches` | Checks a student against every bursary and returns two lists: bursaries they qualify for, and bursaries they do not (with reasons) |
 | `get_upcoming_deadlines` | Lists every open bursary, soonest first, and separately lists bursaries whose deadline is unknown |
 
