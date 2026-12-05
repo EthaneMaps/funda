@@ -2,9 +2,51 @@
 
 ![Tests](https://github.com/EthaneMaps/funda/actions/workflows/ci.yml/badge.svg)
 
+**Live demo: https://funda-se09.onrender.com/**
+
+(The demo runs on a free server that sleeps when nobody is using it, so the first visit can take up to a minute to load.)
+
 An AI agent that helps South African students find bursaries they actually qualify for.
 
 Bursary information is scattered across dozens of websites, deadlines are easy to miss, and every provider has different rules. Funda keeps the bursaries in one database, checks a student's profile against each one, and explains every yes and no in plain language.
+
+## What you can do on the site
+
+- **Quick check:** fill in your field of study, province, year, average and whether you need financial support. You get two lists, bursaries you qualify for and bursaries you do not, with the reasons. This uses no AI, so it is instant and always available.
+- **Ask Funda:** chat with the AI agent, for example "What bursaries close soon?" or "I'm a 2nd year Education student in Gauteng, what can I apply for?".
+
+## How it works
+
+```mermaid
+flowchart LR
+    S[Student question] --> A[Agent loop]
+    A <--> L[LLM]
+    A --> T[Tools]
+    T --> M[Matching engine]
+    T --> D[(Bursary database)]
+```
+
+The AI decides **which tool to call**. The tools do the actual work in ordinary, tested code:
+
+| Tool | What it does |
+|------|--------------|
+| `list_bursaries` | Returns every bursary with its requirements and open/closed status |
+| `find_matches` | Checks a student against every bursary and returns two lists: bursaries they qualify for, and bursaries they do not (with# Funda
+
+![Tests](https://github.com/EthaneMaps/funda/actions/workflows/ci.yml/badge.svg)
+
+**Live demo: https://funda-se09.onrender.com/**
+
+(The demo runs on a free server that sleeps when nobody is using it, so the first visit can take up to a minute to load.)
+
+An AI agent that helps South African students find bursaries they actually qualify for.
+
+Bursary information is scattered across dozens of websites, deadlines are easy to miss, and every provider has different rules. Funda keeps the bursaries in one database, checks a student's profile against each one, and explains every yes and no in plain language.
+
+## What you can do on the site
+
+- **Quick check:** fill in your field of study, province, year, average and whether you need financial support. You get two lists, bursaries you qualify for and bursaries you do not, with the reasons. This uses no AI, so it is instant and always available.
+- **Ask Funda:** chat with the AI agent, for example "What bursaries close soon?" or "I'm a 2nd year Education student in Gauteng, what can I apply for?".
 
 ## How it works
 
@@ -23,15 +65,20 @@ The AI decides **which tool to call**. The tools do the actual work in ordinary,
 |------|--------------|
 | `list_bursaries` | Returns every bursary with its requirements and open/closed status |
 | `find_matches` | Checks a student against every bursary and returns two lists: bursaries they qualify for, and bursaries they do not (with reasons) |
-| `get_upcoming_deadlines` | Lists bursaries that are still open, soonest first |
+| `get_upcoming_deadlines` | Lists every open bursary, soonest first, and separately lists bursaries whose deadline is unknown |
+
+**Stack:** Python 3.12, FastAPI, SQLModel with SQLite, a plain HTML and JavaScript page, any OpenAI-compatible LLM API (currently `openai/gpt-oss-120b` on Groq's free tier), pytest, GitHub Actions, and Render for hosting.
 
 ## Design decisions
 
-- **Rules live in code, not in the AI.** Eligibility checks, deadline status (open, closed, no deadline recorded), and the split into "qualify" and "do not qualify" are computed by tested Python. Language models are unreliable at date arithmetic and at remembering requirements, so the model only chooses tools and explains results.
+- **Rules live in code, not in the AI.** Eligibility checks, deadline status (open, closed, no deadline recorded), the split into "qualify" and "do not qualify", and which bursaries count as open are all computed by tested Python. Language models are unreliable at date arithmetic and at remembering requirements, so the model only chooses tools and explains results.
 - **Every result comes with reasons**, so a student can see exactly why they were accepted or rejected.
 - **Matric and university marks are stored separately**, because bursaries check different ones.
 - **Bursary data is entered from official sources and verified by a human**, not scraped and trusted blindly.
-- **The LLM provider is swappable.** The agent talks to any OpenAI-compatible API, so switching provider is a change to `.env` only.
+- **The LLM provider is swappable.** The agent talks to any OpenAI-compatible API, so switching provider is a change to environment variables only.
+- **The public chat is protected.** Visitors can use the chat without logging in, and each message uses a limited free AI quota. The server allows 5 messages per minute per visitor and a cap on total chats per day (both configurable), rejects messages over 500 characters, keeps only the last 10 turns of history, and accepts only `user` and `assistant` roles in that history so a visitor cannot inject instructions as a system message. The quick check form needs no limit because it uses no AI.
+- **The server loads the bursary data on every start**, so it works on free hosting where the disk is wiped when the service restarts.
+- **Text from the AI is displayed safely.** The page builds elements with `textContent` and only turns bold, italic and `https` links into formatting, instead of inserting HTML.
 
 ## Evaluation
 
@@ -78,9 +125,11 @@ Reading the saved answers afterwards showed the score was misleading. The keywor
 
 I read the answers from the last run. The mistakes listed above were gone. The one failure in run 3 was a flaw in my check, which rejected a correct answer ("I don't have the exact monthly amount"). The check was widened afterwards. The run 3 score is reported as it happened.
 
+**Found after deployment.** Asked "What bursaries close soon?" on the live site, the agent said nothing was closing within 30 days and left out Funza Lushaka, the only open bursary. The model had chosen the 30-day window itself and had also described a bursary with no recorded deadline as "open". The tool now takes no window at all: it returns every open bursary with its days left, and lists bursaries with unknown deadlines separately with a note that they are not confirmed open. This was fixed and checked by hand on the live site. It is not yet covered by an automated agent test.
+
 **Caveats on these numbers:**
 
-- The Round 2 cases drove the Round 3 fix, so they are now development cases. Funda has not yet been tested on unseen cases since that fix.
+- The Round 2 and Round 3 cases drove fixes, so they are development cases. Funda has not yet been tested on unseen cases since those fixes.
 - Six cases and three runs is a small sample.
 - The checks are keyword-based. A correct answer worded unexpectedly can fail, and a poor answer can pass, so the saved answers (`eval/*_results.json`) should be read, not just counted.
 - This evaluation calls the LLM, so it is not part of CI and uses free-tier quota.
@@ -95,14 +144,13 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
-python -m app.seed
 ```
 
-Add your key to `.env`. Any OpenAI-compatible provider works. Free tiers are enough for development.
+Add your key to `.env`. Any OpenAI-compatible provider works. Free tiers are enough for development. The bursary database is created and filled automatically when the app starts.
 
 ```
+uvicorn app.main:app --reload                              # run the site at http://127.0.0.1:8000
 python -m app.agent.loop                                   # chat with the agent in the terminal
-uvicorn app.main:app --reload                              # run the API, then open http://127.0.0.1:8000/docs
 python -m pytest                                           # run the tests
 python -m eval.run_eval                                    # score the matching engine
 python -m eval.run_agent_eval                              # score the AI agent, round 1 cases
@@ -110,22 +158,31 @@ python -m eval.run_agent_eval eval/heldout_cases.json      # round 2 cases
 python -m eval.run_agent_eval eval/stricter_cases.json     # round 3 cases
 ```
 
+## Deployment
+
+The live demo runs as a free Render web service connected to this repository, and redeploys on every push to `main`.
+
+- Build command: `pip install -r requirements.txt`
+- Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- Health check path: `/health`
+- Environment variables (set in the Render dashboard, never in the repository): `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`, `PYTHON_VERSION`
+
 ## Known limitations
 
 - **"Qualifies" means "passes the rules Funda has encoded".** Funda checks field of study, average, province, year of study, financial need and deadline. It does not check conditions such as full-time study or being unemployed (CSIR), age under 30 or provisional university acceptance (SARB), or work-back obligations. Students should always read the provider's own requirements before applying.
-- **No web interface yet.** The agent runs in the terminal, and the API exposes `/bursaries`, `/match` and `/chat`.
+- **The free demo is limited.** The server sleeps after 15 minutes without visitors, so the first page load is slow. The chat has a daily cap, after which only the quick check works until the next day.
+- **Rate limiting is in memory.** It resets when the server restarts, and the per-visitor limit depends on the visitor address the hosting proxy reports, so the daily cap is the real protection.
+- **Chat messages are sent to a third-party AI provider.** The page warns visitors not to share personal details. Nothing is stored by Funda, but the provider's own data terms apply.
 - **The agent evaluation is small and has no truly unseen cases yet.** See the caveats above.
 - **Only 5 bursaries.** Adding more is the next data task.
 - **Deadlines go stale.** Bursaries repeat every year, so stored dates need updating each cycle. The app never shows a closed bursary as open, but it cannot know the next intake date.
 - **Some data needs re-checking.** The SARB list of funded fields is an assumption because the official document gives no fixed list. NSFAS details came from a secondary source, and the CSIR page gives no closing date.
 - **Field-of-study matching is loose.** It matches by substring, so a student who types "Science" would match several unrelated fields.
 - **Free-tier models make mistakes.** The code decides eligibility, but the model can still phrase things badly.
-- **Student details are sent to the LLM provider.** Use fake data while developing, and review the provider's data terms before real users.
 
 ## Roadmap
 
-- Mobile-friendly web interface
-- A fresh set of unseen agent evaluation cases, with stricter answer checks
+- A fresh set of unseen agent evaluation cases, with stricter answer checks and a test for the deadlines question
 - Check more of each bursary's conditions in code
 - More bursaries, and a review step for AI-extracted bursary data
 - Email reminders for deadlines, then WhatsApp if the project gets real users
