@@ -8,9 +8,11 @@ from pydantic import BaseModel, Field
 from sqlmodel import Session, select
 
 from app.agent.loop import run_agent
-from app.database import create_db_and_tables, get_session
+from app.database import get_session
 from app.matching import MatchResult, StudentInput, match_student
 from app.models import Bursary
+from app.ratelimit import enforce_chat_limit
+from app.seed import load_bursaries
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -28,7 +30,8 @@ class ChatRequest(BaseModel):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    create_db_and_tables()
+    # Creates the tables and loads data/bursaries.json, so a fresh server (empty disk) works
+    load_bursaries()
     yield
 
 
@@ -56,7 +59,7 @@ def match(student: StudentInput, session: Session = Depends(get_session)):
     return match_student(student, bursaries)
 
 
-@app.post("/chat")
+@app.post("/chat", dependencies=[Depends(enforce_chat_limit)])
 def chat(request: ChatRequest, session: Session = Depends(get_session)) -> Dict[str, Any]:
     history = [turn.model_dump() for turn in request.history]
     result = run_agent(request.message, session, history)

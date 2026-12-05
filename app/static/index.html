@@ -126,7 +126,7 @@
   <section class="card">
     <h2>Ask Funda</h2>
     <div id="messages">
-      <div class="bubble bot">Hi, I'm Funda. Ask me about bursaries, deadlines, or what you could apply for.</div>
+      <div class="bubble bot">Hi, I'm Funda. Ask me about bursaries, deadlines, or what you could apply for. Your messages are processed by an AI service, so please don't share personal details like your ID number or address.</div>
     </div>
     <form id="chat-form">
       <textarea id="chat-input" rows="2" maxlength="500" placeholder="e.g. What bursaries close soon?" required></textarea>
@@ -263,6 +263,12 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message, history: history.slice(-10) }),
       });
+      if (response.status === 429) {
+        const limit = await response.json();
+        thinking.remove();
+        addBubble("bot", limit.detail || "Too many messages. Please wait a moment.");
+        return;
+      }
       if (!response.ok) throw new Error("Server error " + response.status);
       const data = await response.json();
       thinking.remove();
