@@ -182,6 +182,12 @@
     }
     if (qualifies) {
       r.warnings.forEach((w) => card.appendChild(make("p", "warn", w)));
+      if (r.description) {
+        const note = make("p", "muted");
+        note.appendChild(make("strong", "", "Check before you apply: "));
+        note.appendChild(document.createTextNode(r.description));
+        card.appendChild(note);
+      }
       if (/^https:\/\//.test(r.apply_url)) {
         const link = make("a", "apply", "Apply or read the requirements");
         link.href = r.apply_url; link.target = "_blank"; link.rel = "noopener noreferrer";

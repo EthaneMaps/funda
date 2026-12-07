@@ -22,6 +22,7 @@ class MatchResult(SQLModel):
     name: str
     provider: str
     apply_url: str
+    description: str = ""
     deadline: Optional[date] = None
     eligible: bool
     reasons_for: List[str] = []
@@ -99,6 +100,7 @@ def check_bursary(student: StudentInput, bursary: Bursary, today: Optional[date]
         name=bursary.name,
         provider=bursary.provider,
         apply_url=bursary.apply_url,
+        description=bursary.description,
         deadline=bursary.deadline,
         eligible=len(bad) == 0,
         reasons_for=good,
