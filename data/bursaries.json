@@ -54,5 +54,16 @@
     "requires_financial_need": true,
     "deadline": "2026-10-31",
     "apply_url": "https://www.nsfas.org.za"
+  },
+  {
+    "name": "Moshal Scholarship Program",
+    "provider": "Moshal Program",
+    "description": "Fully funded undergraduate scholarship for academically strong students from households earning up to R200,000 a year. Covers tuition, living and meal allowances and a laptop allowance, with mentoring and career support. Funds selected degrees at eight partner universities and needs acceptance at one of them. Applicants need 70% in English, Maths and Physics or Accounting.",
+    "fields_of_study": "Computer Science,Data Science,Information Systems,Information Technology,Engineering,Medicine,Mathematics,Commerce",
+    "min_average": 70,
+    "provinces": "All",
+    "requires_financial_need": true,
+    "deadline": "2026-12-31",
+    "apply_url": "https://www.moshalprogram.org.za/candidates/"
   }
 ]

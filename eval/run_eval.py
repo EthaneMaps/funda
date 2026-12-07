@@ -20,7 +20,7 @@ def code_for(name: str) -> str:
 
 
 def load_bursaries() -> List[Bursary]:
-    items = json.loads((ROOT / "data" / "bursaries.json").read_text(encoding="utf-8"))
+    items = json.loads((Path(__file__).resolve().parent / "eval_bursaries.json").read_text(encoding="utf-8"))
     bursaries = []
     for i, item in enumerate(items, start=1):
         deadline = item.get("deadline")
