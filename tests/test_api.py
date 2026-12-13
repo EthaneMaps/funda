@@ -48,3 +48,18 @@ def test_chat_is_rate_limited(monkeypatch):
     with TestClient(main.app) as client:
         codes = [client.post("/chat", json={"message": "hi"}).status_code for _ in range(3)]
     assert codes == [200, 200, 429]
+
+def test_match_rejects_a_blank_field_of_study():
+    with TestClient(main.app) as client:
+        response = client.post("/match", json={"field_of_study": "  ", "province": "Gauteng"})
+        assert response.status_code == 422
+
+
+def test_match_works_for_a_normal_student():
+    with TestClient(main.app) as client:
+        response = client.post(
+            "/match",
+            json={"field_of_study": "Education", "province": "Gauteng", "latest_average": 70},
+        )
+        assert response.status_code == 200
+        assert any(r["name"].startswith("Funza") for r in response.json())

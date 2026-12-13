@@ -1,6 +1,7 @@
 from datetime import date
 from typing import List, Optional
 
+from pydantic import field_validator
 from sqlmodel import SQLModel
 
 from app.models import Bursary
@@ -15,6 +16,36 @@ class StudentInput(SQLModel):
     province: str
     financial_need: bool = True
 
+    @field_validator("field_of_study", "province")
+    @classmethod
+    def must_not_be_blank(cls, value: str) -> str:
+        """Reject empty or whitespace-only text, so a blank answer cannot match everything."""
+        value = value.strip()
+        if not value:
+            raise ValueError("must not be blank")
+        return value
+
+
+def words(text: str) -> set:
+    """Split text into a set of lowercase words, ignoring extra spaces and capital letters."""
+    return set(text.lower().split())
+
+
+def field_is_covered(student_field: str, funded_fields: str) -> bool:
+    """True if the student's field matches one of the bursary's comma separated fields.
+
+    A funded field matches when all of its words appear in the student's field.
+    "BCom Accounting" matches "Accounting", but "Science" does not match "Computer Science".
+    """
+    mine = words(student_field)
+    for funded in funded_fields.split(","):
+        funded_words = words(funded)
+        if funded_words == {"any"}:
+            return True
+        if funded_words and funded_words <= mine:
+            return True
+    return False
+
 
 class MatchResult(SQLModel):
     """The verdict for one bursary, with the reasons."""
@@ -28,6 +59,24 @@ class MatchResult(SQLModel):
     reasons_for: List[str] = []
     reasons_against: List[str] = []
     warnings: List[str] = []
+
+
+def parse_years(text: str) -> Optional[List[int]]:
+    """Turn the eligible_years text into a list of years, or None when any year is allowed.
+
+    Raises ValueError for text it cannot read, so a typo in the data stops the app
+    instead of quietly removing the year restriction.
+    """
+    cleaned = text.strip().lower()
+    if cleaned == "all":
+        return None
+    years = []
+    for part in cleaned.split(","):
+        part = part.strip()
+        if not part.isdigit() or int(part) < 1:
+            raise ValueError(f"Cannot read eligible_years {text!r}: use 'All' or numbers like '1' or '1,2'")
+        years.append(int(part))
+    return years
 
 
 def deadline_status(deadline: Optional[date], today: Optional[date] = None) -> dict:
@@ -48,9 +97,7 @@ def check_bursary(student: StudentInput, bursary: Bursary, today: Optional[date]
     warn: List[str] = []
 
     # 1. Field of study
-    wanted = [f.strip().lower() for f in bursary.fields_of_study.split(",")]
-    mine = student.field_of_study.strip().lower()
-    if "any" in wanted or any(f in mine or mine in f for f in wanted):
+    if field_is_covered(student.field_of_study, bursary.fields_of_study):
         good.append("Your field of study is covered")
     else:
         bad.append(f"Your field ({student.field_of_study}) isn't one of the funded fields")
@@ -73,15 +120,13 @@ def check_bursary(student: StudentInput, bursary: Bursary, today: Optional[date]
         bad.append(f"Not open to students in {student.province}")
 
     # 4. Year of study
-    years_text = bursary.eligible_years.strip().lower()
-    if years_text != "all":
-        allowed = [int(y) for y in years_text.split(",") if y.strip().isdigit()]
-        if allowed:
-            if student.year_of_study in allowed:
-                good.append("Open to your year of study")
-            else:
-                years = ", ".join(str(y) for y in allowed)
-                bad.append(f"Only open to year {years} students (you are in year {student.year_of_study})")
+    allowed = parse_years(bursary.eligible_years)
+    if allowed is not None:
+        if student.year_of_study in allowed:
+            good.append("Open to your year of study")
+        else:
+            years = ", ".join(str(y) for y in allowed)
+            bad.append(f"Only open to year {years} students (you are in year {student.year_of_study})")
 
     # 5. Financial need
     if bursary.requires_financial_need and not student.financial_need:
