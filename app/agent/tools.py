@@ -1,9 +1,9 @@
 import json
-from datetime import date
 from typing import Optional
 
 from sqlmodel import Session, select
 
+from app.clock import today_sa
 from app.matching import StudentInput, deadline_status, match_student
 from app.models import Bursary
 
@@ -58,7 +58,7 @@ TOOL_SCHEMAS = [
 
 
 def list_bursaries(session: Session):
-    today = date.today()
+    today = today_sa()
     items = []
     for b in session.exec(select(Bursary)).all():
         item = b.model_dump(mode="json")
@@ -84,7 +84,7 @@ def find_matches(
         province=province,
         financial_need=financial_need,
     )
-    today = date.today()
+    today = today_sa()
     bursaries = session.exec(select(Bursary)).all()
 
     qualify = []
@@ -114,7 +114,7 @@ def find_matches(
 
 def get_upcoming_deadlines(session: Session, **_ignored):
     """Every open bursary, soonest first. The code decides what is open, not the AI."""
-    today = date.today()
+    today = today_sa()
     rows = session.exec(select(Bursary)).all()
 
     open_now = []

@@ -4,19 +4,6 @@ from typing import Optional
 from sqlmodel import SQLModel, Field
 
 
-class StudentProfile(SQLModel, table=True):
-    """One student using Funda."""
-    id: Optional[int] = Field(default=None, primary_key=True)
-    name: str
-    email: str
-    field_of_study: str                      # e.g. "Computer Science"
-    year_of_study: int                       # e.g. 2
-    matric_average: float                    # Grade 12 final average, e.g. 74.0
-    latest_average: Optional[float] = None   # most recent varsity average, e.g. 68.5
-    province: str                            # e.g. "Gauteng"
-    financial_need: bool = True
-
-
 class Bursary(SQLModel, table=True):
     """One bursary that a student could apply for."""
     id: Optional[int] = Field(default=None, primary_key=True)

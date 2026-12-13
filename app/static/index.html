@@ -219,6 +219,10 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      if (response.status === 422) {
+        out.replaceChildren(make("p", "warn", "Please enter your field of study and choose your province."));
+        return;
+      }
       if (!response.ok) throw new Error("Server error " + response.status);
       const results = await response.json();
       const yes = results.filter((r) => r.eligible);

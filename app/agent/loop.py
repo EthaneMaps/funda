@@ -1,17 +1,17 @@
 import json
-from datetime import date
 from typing import Any, Dict, List, Optional
 
 from openai import APIStatusError, RateLimitError
 from sqlmodel import Session
 
+from app.clock import today_sa
 from app.agent.llm import get_client, get_model, get_reasoning_effort
 from app.agent.tools import TOOL_SCHEMAS, run_tool
 
 
 def build_system_prompt() -> str:
     return f"""You are Funda, an assistant that helps South African students find bursaries.
-Today's date is {date.today().isoformat()}.
+Today's date is {today_sa().isoformat()}.
 
 Which tool to use:
 - General questions ("is there a bursary for X?", "what bursaries exist?", "tell me about IDC"): call list_bursaries straight away. Do NOT ask for personal details first.
