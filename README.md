@@ -144,7 +144,7 @@ The live demo runs as a free Render web service connected to this repository, an
 - **Only 6 bursaries.** Adding more is the next data task.
 - **Deadlines go stale.** Bursaries repeat every year, so stored dates need updating each cycle. The app never shows a closed bursary as open, but it cannot know the next intake date.
 - **Some data needs re-checking.** The SARB list of funded fields is an assumption because the official document gives no fixed list. NSFAS details came from a secondary source, and the CSIR page gives no closing date.
-- **Field-of-study matching is word based and still simple.** A funded field matches when all of its words appear in the student's field, so "BCom Accounting" matches "Accounting" but "Science" does not match "Computer Science". It does not know that different names can mean the same field (for example "Info Systems" and "Information Systems"), so a student can be missed when they type an unusual name.
+- **Field-of-study matching is word based and still simple.** A funded field matches when all of its words appear in the student's field, so "BCom Accounting" matches "Accounting" but "Science" does not match "Computer Science". A short list of common short names is expanded first (for example "Info Systems", "Comp Sci", "IT", "Maths"). Other names for the same course that are not on that list (see `FIELD_ALIASES` in `app/matching.py`) can still be missed.
 - **Free-tier models make mistakes.** The code decides eligibility, but the model can still phrase things badly.
 
 ## Roadmap

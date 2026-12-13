@@ -1,14 +1,15 @@
 import json
-from datetime import date, timedelta
+from datetime import timedelta
 
 import pytest
 from sqlalchemy.pool import StaticPool
 from sqlmodel import SQLModel, Session, create_engine
 
+from app.clock import today_sa
 from app.agent.tools import find_matches, get_upcoming_deadlines, list_bursaries, run_tool
 from app.models import Bursary
 
-TODAY = date.today()
+TODAY = today_sa()
 
 
 def make_bursary(name, deadline, **overrides):

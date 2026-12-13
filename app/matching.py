@@ -1,9 +1,11 @@
+import re
 from datetime import date
 from typing import List, Optional
 
 from pydantic import field_validator
 from sqlmodel import SQLModel
 
+from app.clock import today_sa
 from app.models import Bursary
 
 
@@ -26,9 +28,33 @@ class StudentInput(SQLModel):
         return value
 
 
+# Different names for the same course. Both the student's text and the bursary's
+# fields are rewritten to the long form before they are compared.
+FIELD_ALIASES = {
+    "comp sci": "computer science",
+    "compsci": "computer science",
+    "cs": "computer science",
+    "info systems": "information systems",
+    "info tech": "information technology",
+    "it": "information technology",
+    "ict": "information technology",
+    "maths": "mathematics",
+    "math": "mathematics",
+    "stats": "statistics",
+    "econ": "economics",
+}
+
+
 def words(text: str) -> set:
-    """Split text into a set of lowercase words, ignoring extra spaces and capital letters."""
-    return set(text.lower().split())
+    """Split text into a set of lowercase words.
+
+    Punctuation is treated as a space ("Comp-Sci" and "Comp Sci" are the same), and
+    known short names are expanded ("Info Systems" becomes "information systems").
+    """
+    cleaned = " ".join(re.sub(r"[^a-z0-9]+", " ", text.lower()).split())
+    for short, long in FIELD_ALIASES.items():
+        cleaned = re.sub(rf"\b{re.escape(short)}\b", long, cleaned)
+    return set(cleaned.split())
 
 
 def field_is_covered(student_field: str, funded_fields: str) -> bool:
@@ -81,7 +107,7 @@ def parse_years(text: str) -> Optional[List[int]]:
 
 def deadline_status(deadline: Optional[date], today: Optional[date] = None) -> dict:
     """Work out in code (not in the AI) whether a deadline is still open."""
-    today = today or date.today()
+    today = today or today_sa()
     if deadline is None:
         return {"status": "no_deadline_recorded", "days_left": None}
     days = (deadline - today).days
@@ -91,7 +117,7 @@ def deadline_status(deadline: Optional[date], today: Optional[date] = None) -> d
 
 
 def check_bursary(student: StudentInput, bursary: Bursary, today: Optional[date] = None) -> MatchResult:
-    today = today or date.today()
+    today = today or today_sa()
     good: List[str] = []
     bad: List[str] = []
     warn: List[str] = []

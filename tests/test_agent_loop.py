@@ -90,8 +90,8 @@ def test_history_is_sent_after_the_system_prompt(monkeypatch, db):
 
 
 def test_system_prompt_contains_todays_date(monkeypatch):
-    from datetime import date
-    assert date.today().isoformat() in loop.build_system_prompt()
+    from app.clock import today_sa
+    assert today_sa().isoformat() in loop.build_system_prompt()
 
 
 def test_gives_up_after_too_many_steps(monkeypatch, db):

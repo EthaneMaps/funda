@@ -63,3 +63,25 @@ def test_blank_field_is_rejected_when_building_the_student():
 def test_blank_province_is_rejected_when_building_the_student():
     with pytest.raises(ValidationError):
         StudentInput(field_of_study="Law", province="")
+
+
+@pytest.mark.parametrize("typed, funded", [
+    ("Info Systems", "Information Systems"),
+    ("Information Systems", "Info Systems"),
+    ("Comp Sci", "Computer Science"),
+    ("CS", "Computer Science,Law"),
+    ("IT", "Information Technology"),
+    ("Info Tech", "Information Technology"),
+    ("Maths", "Mathematics"),
+    ("Stats", "Statistics"),
+    ("Econ", "Economics"),
+    ("BSc Comp-Sci", "Computer Science"),
+    ("Computer Science & IT", "Information Technology"),
+])
+def test_different_names_for_the_same_course_match(typed, funded):
+    assert eligible(typed, funded)
+
+
+def test_similar_but_different_courses_still_do_not_match():
+    assert not eligible("Information Systems", "Information Technology")
+    assert not eligible("Maths", "Statistics")
